@@ -30,7 +30,7 @@ data class LibraryState(
 
     // App Source filters (Steam / Custom Games / GOG / Epic / Amazon)
     val showSteamInLibrary: Boolean = PrefManager.showSteamInLibrary,
-    val showCustomGamesInLibrary: Boolean = PrefManager.showCustomGamesInLibrary,
+    val showCustomGamesInLibrary: Boolean = true,
     val showGOGInLibrary: Boolean = PrefManager.showGOGInLibrary,
     val showEpicInLibrary: Boolean = PrefManager.showEpicInLibrary,
     val showAmazonInLibrary: Boolean = PrefManager.showAmazonInLibrary,
@@ -71,8 +71,8 @@ data class LibraryState(
     val isOptionsPanelOpen: Boolean = false,
 
     // Current library tab for quick filter access
-    val currentTab: LibraryTab = LibraryTab.ALL,
-    val visibleLibraryTabs: List<LibraryTab> = PrefManager.libraryTabs.filter { it in LibraryTab.visibleEntries },
+    val currentTab: LibraryTab = LibraryTab.LOCAL,
+    val visibleLibraryTabs: List<LibraryTab> = listOf(LibraryTab.LOCAL),
 
     // Per-source game counts for tab badges
     val allCount: Int = 0,
