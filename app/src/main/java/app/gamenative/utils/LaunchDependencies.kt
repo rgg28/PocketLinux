@@ -16,6 +16,7 @@ import app.gamenative.utils.launchdependencies.LaunchDependency
 import app.gamenative.utils.launchdependencies.BionicSteamAssetsDependency
 import app.gamenative.utils.launchdependencies.RockstarHelperDependency
 import app.gamenative.utils.launchdependencies.UbisoftHelperDependency
+import app.gamenative.utils.launchdependencies.WebView2RuntimeDiagnosticDependency
 import com.winlator.container.Container
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,6 +42,7 @@ class LaunchDependencies {
             HybridX64FilesDependency,
             HybridAcRuntimesDependency,
             DotNetFramework40Dependency,
+            WebView2RuntimeDiagnosticDependency,
         )
 
         private var dependenciesProvider: () -> List<LaunchDependency> = { launchDependencies }
