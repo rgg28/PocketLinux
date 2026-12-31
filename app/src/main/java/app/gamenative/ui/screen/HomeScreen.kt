@@ -51,7 +51,7 @@ fun HomeScreen(
 
     val content: @Composable () -> Unit = {
         when (homeState.currentDestination) {
-            // PocketLinux has no downloads destination; route stale Downloads state to the local library.\n            HomeDestination.Library, HomeDestination.Downloads -> HomeLibraryScreen(
+            HomeDestination.Library, HomeDestination.Downloads -> HomeLibraryScreen(
                 onClickPlay = onClickPlay,
                 onTestGraphics = onTestGraphics,
                 onPlayWithDiagnostics = onPlayWithDiagnostics,
