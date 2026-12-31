@@ -359,16 +359,7 @@ internal fun trackMembershipPrompt(event: String, trigger: String) {
 private const val SUPPORT_PROMPT_SIGN_IN = "sign_in"
 
 private fun trackAiDebugOffer(event: String, appId: String, trigger: String) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(
-            event = event,
-            properties = mapOf(
-                "game_name" to ContainerUtils.resolveGameName(appId),
-                "game_store" to ContainerUtils.extractGameSourceFromContainerId(appId).name,
-                "trigger" to trigger,
-            ) + aiDebugContext(),
-        )
-    }
+    // PocketLinux does not transmit game or device usage analytics.
 }
 
 private fun aiDebugContext(): Map<String, Any> = mapOf(
@@ -378,30 +369,11 @@ private fun aiDebugContext(): Map<String, Any> = mapOf(
 )
 
 fun trackAiDebug(event: String, properties: Map<String, Any> = emptyMap()) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(event = event, properties = properties + aiDebugContext())
-    }
+    // Analytics disabled in PocketLinux.
 }
 
 private fun trackGameLaunched(context: Context, appId: String) {
-    val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
-    val gameName = ContainerUtils.resolveGameName(appId)
-    val attribution = if (gameSource == GameSource.STEAM) {
-        ConversionTracker.campaignAttribution(runCatching { ContainerUtils.extractGameIdFromContainerId(appId) }.getOrNull())
-    } else {
-        emptyMap()
-    }
-    PostHog.capture(
-        event = "game_launched",
-        properties = mapOf(
-            "game_name" to gameName,
-            "game_store" to gameSource.name,
-            "key_attestation_available" to PrefManager.keyAttestationAvailable,
-            "play_integrity_available" to PrefManager.playIntegrityAvailable,
-            "session_uuid" to GameSessionId.newLaunch(),
-            "config_source" to SessionReport.launchConfigSource(context, appId),
-        ) + attribution,
-    )
+    // Local game launches are never reported to a third-party analytics service.
 }
 
 private fun CoroutineScope.markAppliedReported(context: Context, state: DebugReportDialogState) {
@@ -2224,17 +2196,8 @@ fun PluviaMain(
             }
 
             val startDestination = rememberSaveable {
-                when {
-                    SteamService.isLoggedIn -> PluviaScreen.Home.route + "?offline=false"
-                    // skip login screen if any service has stored credentials
-                    SteamUtils.hasStoredCredentials() ||
-                        GOGService.hasStoredCredentials(context) ||
-                        EpicService.hasStoredCredentials(context) ||
-                        AmazonService.hasStoredCredentials(context) ||
-                        StoreGames.anySignedIn(context) ->
-                        PluviaScreen.Home.route + "?offline=true"
-                    else -> PluviaScreen.LoginUser.route
-                }
+                // PocketLinux starts directly in the local library; no account login is required.
+                PluviaScreen.Home.route + "?offline=true"
             }
 
             NavHost(
@@ -2410,15 +2373,8 @@ fun PluviaMain(
                         onNavigateRoute = {
                             navController.navigate(it)
                         },
-                        onLogout = {
-                            SteamService.logOut()
-                        },
-                        onGoOnline = {
-                            navController.navigate(
-                                if (!SteamService.isLoggedIn) PluviaScreen.LoginUser.route
-                                else PluviaScreen.Home.route
-                            )
-                        },
+                        onLogout = {},
+                        onGoOnline = {},
                         isOffline = isOffline,
                         isSteamConnected = state.isSteamConnected,
                     )
