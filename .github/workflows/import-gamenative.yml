@@ -1,90 +1,30 @@
-name: Import official GameNative into PocketLinux
+name: Build PocketLinux ARM64
 
 on:
   workflow_dispatch:
-    inputs:
-      upstream_ref:
-        description: GameNative branch, tag, or commit
-        required: true
-        default: master
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: pocketlinux-upstream-import
-  cancel-in-progress: false
+  group: pocketlinux-arm64-build
+  cancel-in-progress: true
 
 jobs:
-  import:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - name: Checkout PocketLinux bootstrap
+      - name: Checkout PocketLinux
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - name: Preserve PocketLinux import workflow
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/pocketlinux-workflow"
-          cp .github/workflows/import-gamenative.yml "$RUNNER_TEMP/pocketlinux-workflow/import-gamenative.yml"
-
-      - name: Clone official GameNative source
-        env:
-          UPSTREAM_REF: ${{ inputs.upstream_ref }}
-        shell: bash
-        run: |
-          git clone --recurse-submodules https://github.com/utkarshdalal/GameNative.git "$RUNNER_TEMP/GameNative"
-          cd "$RUNNER_TEMP/GameNative"
-          git checkout "$UPSTREAM_REF"
-          git submodule update --init --recursive
-          test -f settings.gradle.kts
-          test -f app/build.gradle.kts
-
-      - name: Import source into PocketLinux
-        shell: bash
-        run: |
-          cd "$RUNNER_TEMP/GameNative"
-          rm -rf .github/workflows
-          mkdir -p .github/workflows
-          cp "$RUNNER_TEMP/pocketlinux-workflow/import-gamenative.yml" .github/workflows/import-gamenative.yml
-          cat > POCKETLINUX_PORTING.md <<'EOF'
-          # PocketLinux
-
-          PocketLinux is based on the official GameNative source.
-
-          Target: Android ARM64, Android 15, Snapdragon 695 / Adreno 619.
-
-          Porting requirements:
-          - Remove third-party storefronts, account sign-in, store downloads, cloud sync,
-            memberships, telemetry and social features from the application UI and code paths.
-          - Keep local game library, executable selection (.exe/.bat), per-game settings,
-            Wine/Proton, Box64/FEX, DXVK, VKD3D-Proton, Vulkan/Turnip, audio and input.
-          - Do not remove runtime libraries, assets, container support or native components
-            until references and launch dependencies have been checked.
-          EOF
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Import official GameNative source as PocketLinux base"
-
-      - name: Replace bootstrap branch with imported upstream source
-        env:
-          GH_TOKEN: ${{ secrets.POCKETLINUX_TOKEN }}
-          TARGET_REPOSITORY: ${{ github.repository }}
-          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
-        shell: bash
-        run: |
-          test -n "$GH_TOKEN" || { echo "Missing repository secret POCKETLINUX_TOKEN"; exit 1; }
-          cd "$RUNNER_TEMP/GameNative"
-          git remote remove origin
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}.git"
-          git push --force origin "HEAD:${TARGET_BRANCH}"
+          fetch-depth: 1
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -120,17 +60,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build imported Android ARM64 source
+      - name: Build PocketLinux ARM64
         shell: bash
         run: |
-          cd "$RUNNER_TEMP/GameNative"
           chmod +x gradlew
           ./gradlew :app:assembleModernDebug --no-daemon --stacktrace
 
-      - name: Upload imported-source APK
+      - name: Upload PocketLinux APK
         uses: actions/upload-artifact@v4
         with:
-          name: PocketLinux-ARM64-upstream-base
-          path: ${{ runner.temp }}/GameNative/app/build/outputs/apk/modern/debug/*.apk
+          name: PocketLinux-ARM64-debug
+          path: app/build/outputs/apk/modern/debug/*.apk
           if-no-files-found: error
           retention-days: 14
