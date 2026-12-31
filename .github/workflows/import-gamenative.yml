@@ -25,6 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          submodules: false
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -64,10 +65,16 @@ jobs:
             "ndk;27.3.13750724" \
             "cmake;3.22.1"
 
+      - name: Extract vendored dependency archives
+        shell: bash
+        run: |
+          chmod +x tools/prepare-vendored-dependencies.sh
+          tools/prepare-vendored-dependencies.sh
+
       - name: Generate Android local.properties
         shell: bash
         run: |
-          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          printf 'sdk.dir=%s\\n' "$ANDROID_HOME" > local.properties
           test -f local.properties
           cat local.properties
 
