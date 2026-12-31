@@ -36,7 +36,6 @@ object PreInstallSteps {
         DotNetFrameworkStep,
         XnaRedistStep,
         StoreFirstRunStep,
-        WebView2RuntimeStep,
     )
 
     private var stepsProvider: () -> List<PreInstallStep> = { steps }

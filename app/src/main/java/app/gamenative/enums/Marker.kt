@@ -21,5 +21,4 @@ enum class Marker(val fileName: String ) {
     XNA_REDIST_RUN(".xna_redist_run"),
     UBISOFT_CONNECT_INSTALLED(".ubisoft_connect_installed"),
     STORE_FIRST_RUN_DONE(".store_first_run_done"),
-    WEBVIEW2_RUNTIME_INSTALLED(".webview2_runtime_installed"),
 }

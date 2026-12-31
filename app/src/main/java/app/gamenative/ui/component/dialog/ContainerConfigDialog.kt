@@ -700,6 +700,7 @@ fun ContainerConfigDialog(
     default: Boolean = false,
     title: String,
     initialConfig: ContainerData = ContainerData(),
+    containerId: String? = null,
     onDismissRequest: () -> Unit,
     onSave: (ContainerData) -> Unit,
     // null (e.g. the default-config dialog) = wine only.
@@ -1809,7 +1810,7 @@ fun ContainerConfigDialog(
                                         if (selectedTab == 1) GraphicsTabContent(state, default, isHtml5Variant)
                                         if (selectedTab == 2) EmulationTabContent(state)
                                         if (selectedTab == 3 && !isHtml5Variant) ControllerTabContent(state, default)
-                                        if (selectedTab == 4) WineTabContent(state)
+                                        if (selectedTab == 4) WineTabContent(state, containerId)
                                         if (selectedTab == 5) WinComponentsTabContent(state)
                                         if (selectedTab == 6) EnvironmentTabContent(state)
                                         if (selectedTab == 7) DrivesTabContent(state)
