@@ -64,6 +64,13 @@ jobs:
             "ndk;27.3.13750724" \
             "cmake;3.22.1"
 
+      - name: Generate Android local.properties
+        shell: bash
+        run: |
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          test -f local.properties
+          cat local.properties
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
