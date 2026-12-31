@@ -348,12 +348,7 @@ private fun consumePendingSteamLoginError(context: Context) {
 private const val LAUNCH_PITCH_COOLDOWN_MS = 5 * 24 * 60 * 60 * 1000L
 
 internal fun trackMembershipPrompt(event: String, trigger: String) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(
-            event = event,
-            properties = mapOf("trigger" to trigger),
-        )
-    }
+    // Membership prompts are disabled in PocketLinux.
 }
 
 private const val SUPPORT_PROMPT_SIGN_IN = "sign_in"
@@ -2267,7 +2262,7 @@ fun PluviaMain(
                                     message = context.getString(R.string.main_recent_crash_message),
                                     confirmBtnText = context.getString(R.string.ok),
                                 )
-                            } else if (Membership.canPitch() &&
+                            } else if (false && Membership.canPitch() &&
                                 PrefManager.hasAttemptedGameLaunch &&
                                 !MainViewModel.gamePlayedThisSession &&
                                 System.currentTimeMillis() - PrefManager.lastLaunchPitchTime >= LAUNCH_PITCH_COOLDOWN_MS
