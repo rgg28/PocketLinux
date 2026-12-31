@@ -127,7 +127,7 @@ enum class LibraryTab(
          * in place via all-files access, modern imports them into app-owned storage.
          */
         val visibleEntries: List<LibraryTab>
-            get() = entries.toList()
+            get() = listOf(LOCAL)
 
         fun normalizeVisibleTabs(
             serialized: String,
