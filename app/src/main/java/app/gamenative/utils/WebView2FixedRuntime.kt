@@ -37,9 +37,9 @@ object WebView2FixedRuntime {
         } ?: return Status(false)
         val relative = executable.parentFile?.relativeTo(root)?.invariantSeparatorsPath.orEmpty()
         val windowsPath = if (relative.isBlank() || relative == ".") {
-            "C:\\\\$RUNTIME_DIR"
+            "C:\\$RUNTIME_DIR"
         } else {
-            "C:\\\\$RUNTIME_DIR\\\\${relative.replace('/', '\\\\')}"
+            "C:\\$RUNTIME_DIR\\${relative.replace('/', '\\')}"
         }
         return Status(true, windowsPath)
     }
@@ -78,9 +78,9 @@ object WebView2FixedRuntime {
                 throw IOException("Could not move the extracted WebView2 runtime into the container")
             }
             val windowsPath = if (relative.isBlank() || relative == ".") {
-                "C:\\\\$RUNTIME_DIR"
+                "C:\\$RUNTIME_DIR"
             } else {
-                "C:\\\\$RUNTIME_DIR\\\\${relative.replace('/', '\\\\')}"
+                "C:\\$RUNTIME_DIR\\${relative.replace('/', '\\')}"
             }
             val updated = setEnvironmentVariable(container.getEnvVars(), "$ENV_NAME=$windowsPath")
             container.setEnvVars(updated)
