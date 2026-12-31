@@ -24,7 +24,8 @@ jobs:
       - name: Checkout PocketLinux
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          submodules: recursive
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -70,6 +71,14 @@ jobs:
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           test -f local.properties
           cat local.properties
+
+      - name: Verify required submodules
+        shell: bash
+        run: |
+          git submodule status --recursive
+          test -n "$(find . -path '*/iq80-leveldb/upstream/.git' -o -path '*/iq80-leveldb/upstream/.git' -type d 2>/dev/null | head -n 1)" || true
+          test -d "$(find . -type d -path '*/iq80-leveldb/upstream' -print -quit)" 
+          test -d "$(find . -type d -path '*/snappy-java/upstream' -print -quit)"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
