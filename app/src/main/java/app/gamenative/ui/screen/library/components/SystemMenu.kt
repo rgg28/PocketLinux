@@ -706,7 +706,7 @@ fun SystemMenu(
                         }
                         }
 
-                        if (showMembershipRow) {
+                        if (false && showMembershipRow) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
@@ -762,161 +762,9 @@ fun SystemMenu(
                             },
                         )
 
-                        SystemMenuItem(
-                            text = stringResource(R.string.support_title),
-                            icon = Icons.Default.SupportAgent,
-                            onClick = {
-                                onNavigateRoute(PluviaScreen.Support.route)
-                                onDismiss()
-                            },
-                            badge = SupportReplyWatcher.unread.value.isNotEmpty(),
-                        )
+                        // PocketLinux is a local runtime: storefront, account, downloads,
+                        // membership, social and support actions are intentionally not exposed.
 
-                        SystemMenuItem(
-                            text = stringResource(R.string.app_downloads),
-                            icon = Icons.Default.Download,
-                            onClick = {
-                                onDownloadsClick()
-                                onDismiss()
-                            },
-                        )
-
-                        SystemMenuItem(
-                            text = stringResource(R.string.help_and_support),
-                            icon = Icons.AutoMirrored.Filled.Help,
-                            onClick = {
-                                uriHandler.openUri("https://discord.gg/2hKv4VfZfE")
-                            },
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        if (isOffline || !SteamService.isLoggedIn) {
-                            val goOnlineLabelRes = if (!SteamService.isLoggedIn) {
-                                R.string.steam_sign_in
-                            } else {
-                                R.string.steam_go_online
-                            }
-                            SystemMenuItem(
-                                text = stringResource(goOnlineLabelRes),
-                                icon = Icons.AutoMirrored.Filled.Login,
-                                onClick = {
-                                    onGoOnline()
-                                    onDismiss()
-                                },
-                            )
-                        } else {
-                            SystemMenuItem(
-                                text = stringResource(R.string.steam_go_offline),
-                                icon = Icons.AutoMirrored.Filled.AirplaneTicket,
-                                onClick = {
-                                    onNavigateRoute(PluviaScreen.Home.route + "?offline=true") // TODO: test this
-                                    onDismiss()
-                                },
-                            )
-
-                            SystemMenuItem(
-                                text = stringResource(R.string.steam_sign_out),
-                                icon = Icons.AutoMirrored.Filled.Logout,
-                                onClick = {
-                                    onLogout()
-                                    onDismiss()
-                                },
-                                isDestructive = true,
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // GOG
-                        SystemMenuItem(
-                            text = stringResource(
-                                if (gogLoggedIn) R.string.gog_settings_logout_title
-                                else R.string.gog_settings_login_title,
-                            ),
-                            icon = if (gogLoggedIn) {
-                                Icons.AutoMirrored.Filled.Logout
-                            } else {
-                                Icons.AutoMirrored.Filled.Login
-                            },
-                            onClick = {
-                                if (gogLoggedIn) onGogLogoutClick() else onGogLoginClick()
-                                onDismiss()
-                            },
-                            isDestructive = gogLoggedIn,
-                        )
-
-                        // Epic
-                        SystemMenuItem(
-                            text = stringResource(
-                                if (epicLoggedIn) R.string.epic_settings_logout_title
-                                else R.string.epic_settings_login_title,
-                            ),
-                            icon = if (epicLoggedIn) {
-                                Icons.AutoMirrored.Filled.Logout
-                            } else {
-                                Icons.AutoMirrored.Filled.Login
-                            },
-                            onClick = {
-                                if (epicLoggedIn) onEpicLogoutClick() else onEpicLoginClick()
-                                onDismiss()
-                            },
-                            isDestructive = epicLoggedIn,
-                        )
-
-                        // Amazon
-                        SystemMenuItem(
-                            text = stringResource(
-                                if (amazonLoggedIn) R.string.amazon_settings_logout_title
-                                else R.string.amazon_settings_login_title,
-                            ),
-                            icon = if (amazonLoggedIn) {
-                                Icons.AutoMirrored.Filled.Logout
-                            } else {
-                                Icons.AutoMirrored.Filled.Login
-                            },
-                            onClick = {
-                                if (amazonLoggedIn) onAmazonLogoutClick() else onAmazonLoginClick()
-                                onDismiss()
-                            },
-                            isDestructive = amazonLoggedIn,
-                        )
-
-                        val storeGames by StoreGames.all.collectAsState()
-                        for (store in StoreAdapters.all) {
-                            val signedIn = remember(isOpen, storeGames) { store.isSignedIn(context) }
-                            val offered = remember(isOpen, storeGames) {
-                                StoreGames.availability(context, store.source) != StoreGames.Availability.UNAVAILABLE
-                            }
-                            if (signedIn || offered) SystemMenuItem(
-                                text = stringResource(
-                                    if (signedIn) R.string.store_sign_out_of else R.string.store_sign_in_to,
-                                    store.displayName,
-                                ),
-                                icon = if (signedIn) Icons.AutoMirrored.Filled.Logout else Icons.AutoMirrored.Filled.Login,
-                                onClick = {
-                                    if (signedIn) {
-                                        scope.launch { StoreGames.signOut(context, store.source) }
-                                    } else {
-                                        StoreGames.startSignIn(context, store.source)
-                                    }
-                                    onDismiss()
-                                },
-                                isDestructive = signedIn,
-                            )
-                        }
                     }
 
                     }
